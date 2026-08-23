@@ -111,7 +111,13 @@ export function CustomerDashboardView({
               <button
                 key={idx}
                 type="button"
-                onClick={() => onNavigate('/customer/ppob')}
+                onClick={() => {
+                  if (item.category === 'PULSA') {
+                    onNavigate('/customer/mobile');
+                  } else {
+                    onNavigate('/customer/ppob');
+                  }
+                }}
                 className="flex flex-col items-center p-4 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xs hover:shadow-sm hover:border-indigo-500/50 dark:hover:border-indigo-500/50 transition-all group cursor-pointer active:scale-95"
               >
                 <div

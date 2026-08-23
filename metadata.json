@@ -1,6 +1,6 @@
 {
   "name": "Smart Payment Gateway & PPOB Platform",
-  "description": "Enterprise-grade Smart Payment Gateway, PPOB, Digital Services, Travel, and Smart AI Platform for the Indonesian market.",
+  "description": "Enterprise-grade Smart Payment Gateway, PPOB, Pulsa & Paket Data, PLN Listrik & Token Stroom Engine, Double-Entry Ledger, and Smart AI Platform for Indonesia.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

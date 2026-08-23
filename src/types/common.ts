@@ -22,7 +22,10 @@ export interface DateRangeFilter {
 
 export interface BaseEntity {
   id: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   deletedAt?: string | null;
+  created_at?: string;
+  updated_at?: string;
+  deleted_at?: string | null;
 }

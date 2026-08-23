@@ -13,6 +13,18 @@ import { ResellerDashboardView } from './features/reseller/ResellerDashboardView
 import { AdminDashboardView } from './features/admin/AdminDashboardView';
 import { SecurityDashboardView } from './features/admin/SecurityDashboardView';
 import { AdminKycManagementView } from './features/admin/AdminKycManagementView';
+import { DoubleEntryLedgerView } from './features/admin/DoubleEntryLedgerView';
+import { TransactionEngineView } from './features/admin/TransactionEngineView';
+import { PaymentGatewayView } from './features/admin/PaymentGatewayView';
+import { PaymentMethodAdminView } from './features/admin/PaymentMethodAdminView';
+import { ProviderGatewayAdminView } from './features/admin/ProviderGatewayAdminView';
+import { PaymentRoutingAdminView } from './features/admin/PaymentRoutingAdminView';
+import { PpobAdminView } from './features/admin/PpobAdminView';
+import { MobileTelcoAdminView } from './features/admin/MobileTelcoAdminView';
+import { PlnManagementView } from './features/admin/PlnManagementView';
+import { MobileServicesView } from './features/customer/MobileServicesView';
+import { PlnServicesView } from './features/customer/PlnServicesView';
+import { PublicPaymentLinkView } from './features/payment-link/PublicPaymentLinkView';
 import { ProfileDashboardView } from './features/profile/ProfileDashboardView';
 import { AiAssistantModal } from './features/ai-assistant/AiAssistantModal';
 import { TopUpModal } from './features/wallet/TopUpModal';
@@ -307,6 +319,11 @@ function SmartPayApp() {
     );
   }
 
+  // Public Checkout Payment Link View (Stand-alone without dashboard shell if opened directly)
+  if (window.location.pathname.startsWith('/pay') || currentRoute.startsWith('/pay')) {
+    return <PublicPaymentLinkView />;
+  }
+
   // View Router inside AppShell
   const renderCurrentView = () => {
     // Device Management View
@@ -320,7 +337,23 @@ function SmartPayApp() {
       return <DeviceManagementView onNavigate={setCurrentRoute} />;
     }
 
+    // Payment Link Public View in App
+    if (currentRoute === '/pay' || currentRoute.startsWith('/pay/')) {
+      return <PublicPaymentLinkView />;
+    }
+
     // Customer Routes
+    if (
+      currentRoute === '/customer/pln' ||
+      currentRoute === '/pln' ||
+      currentRoute === '/listrik' ||
+      currentRoute === '/token-pln'
+    ) {
+      return <PlnServicesView />;
+    }
+    if (currentRoute === '/customer/mobile' || currentRoute === '/customer/pulsa' || currentRoute === '/pulsa' || currentRoute === '/data') {
+      return <MobileServicesView />;
+    }
     if (currentRoute === '/customer') {
       return (
         <CustomerDashboardView
@@ -343,11 +376,13 @@ function SmartPayApp() {
         />
       );
     }
-    if (currentRoute === '/customer/wallet') {
+    if (currentRoute === '/customer/wallet' || currentRoute === '/wallet') {
       return (
         <WalletView
           balance={balance}
           ledgerEntries={ledgerEntries}
+          userId={user?.id || 'usr_cust_01'}
+          userRole={currentRole}
           onTopUpClick={() => setIsTopUpOpen(true)}
         />
       );
@@ -360,6 +395,8 @@ function SmartPayApp() {
         <WalletView
           balance={balance}
           ledgerEntries={ledgerEntries}
+          userId={user?.id || 'usr_cust_01'}
+          userRole={currentRole}
           onTopUpClick={() => setIsTopUpOpen(true)}
         />
       );
@@ -397,6 +434,77 @@ function SmartPayApp() {
     // Security & RBAC Dedicated Route
     if (currentRoute === '/admin/security' || currentRoute === '/security') {
       return <SecurityDashboardView />;
+    }
+
+    // Double-Entry Ledger & Chart of Accounts Audit Route
+    if (currentRoute === '/admin/ledger-audit' || currentRoute === '/admin/ledger' || currentRoute === '/ledger') {
+      return <DoubleEntryLedgerView />;
+    }
+
+    // Core Transaction Engine Route
+    if (currentRoute === '/admin/transactions' || currentRoute === '/admin/transaction-engine' || currentRoute === '/transaction-engine') {
+      return <TransactionEngineView />;
+    }
+
+    // Payment Gateway & Multi-Provider Hub Route
+    if (currentRoute === '/admin/payment-gateway' || currentRoute === '/payment-gateway') {
+      return <PaymentGatewayView />;
+    }
+
+    // Payment Method Engine (Prompt 12)
+    if (
+      currentRoute === '/admin/payment-methods' ||
+      currentRoute === '/admin/methods' ||
+      currentRoute === '/payment-methods'
+    ) {
+      return <PaymentMethodAdminView />;
+    }
+
+    // Provider Gateway Engine (Prompt 13)
+    if (
+      currentRoute === '/admin/providers' ||
+      currentRoute === '/admin/provider-gateway' ||
+      currentRoute === '/providers'
+    ) {
+      return <ProviderGatewayAdminView />;
+    }
+
+    // Payment Routing & Failover Engine (Prompt 14)
+    if (
+      currentRoute === '/admin/routing' ||
+      currentRoute === '/admin/payment-routing' ||
+      currentRoute === '/routing'
+    ) {
+      return <PaymentRoutingAdminView />;
+    }
+
+    // Pulsa & Paket Data Telco Engine (Prompt 16)
+    if (
+      currentRoute === '/admin/mobile' ||
+      currentRoute === '/admin/telco' ||
+      currentRoute === '/admin/pulsa' ||
+      currentRoute === '/admin/pulsa-data'
+    ) {
+      return <MobileTelcoAdminView />;
+    }
+
+    // PLN Listrik Engine (Prompt 17)
+    if (
+      currentRoute === '/admin/pln' ||
+      currentRoute === '/admin/pln-engine' ||
+      currentRoute === '/admin/listrik'
+    ) {
+      return <PlnManagementView />;
+    }
+
+    // PPOB Core Engine & Catalog Master (Prompt 15)
+    if (
+      currentRoute === '/admin/ppob' ||
+      currentRoute === '/admin/products' ||
+      currentRoute === '/admin/ppob/categories' ||
+      currentRoute === '/admin/ppob/pricing'
+    ) {
+      return <PpobAdminView />;
     }
 
     // Admin Routes

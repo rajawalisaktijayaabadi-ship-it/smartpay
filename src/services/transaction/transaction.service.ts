@@ -1,18 +1,21 @@
-import { transactionRepository } from '../../repositories/transaction.repository';
-import { Transaction, TransactionCategory } from '../../types/transaction';
-import { TransactionStatus } from '../../constants/transaction-status';
+import {
+  TransactionEngineService,
+  transactionEngineService,
+  CreateTransactionContract,
+} from './transaction-engine.service';
+import { Transaction, TransactionCategory, TransactionStatus, TransactionType, ServiceType } from '../../types/transaction';
 import { PaymentMethodType } from '../../constants/payment-status';
-import { ApiError } from '../../utils/errors/api-error';
-import { generateIdempotencyKey } from '../../utils/security/idempotency';
-import { logger } from '../../utils/logger/logger';
 import { PaginationParams, PaginationMeta } from '../../types/common';
 
 export interface CreateTransactionPayload {
   userId: string;
   merchantId?: string;
-  category: TransactionCategory;
+  category?: TransactionCategory;
+  transactionType?: TransactionType;
+  serviceType?: ServiceType;
   amount: number;
   fee?: number;
+  feeAmount?: number;
   adminFee?: number;
   paymentMethod: PaymentMethodType;
   productCode?: string;
@@ -24,71 +27,86 @@ export interface CreateTransactionPayload {
   metadata?: Record<string, unknown>;
 }
 
-export class TransactionService {
+export class TransactionServiceWrapper {
   async createTransaction(payload: CreateTransactionPayload): Promise<Transaction> {
-    if (payload.amount <= 0) {
-      throw ApiError.badRequest('Nominal transaksi harus lebih besar dari Rp 0');
-    }
+    const trxType =
+      payload.transactionType ||
+      (payload.category === 'DEPOSIT'
+        ? TransactionType.DEPOSIT
+        : payload.category === 'REFUND'
+        ? TransactionType.REFUND
+        : payload.category === 'PAYMENT_GATEWAY_CHARGE'
+        ? TransactionType.PAYMENT
+        : payload.category === 'TRAVEL_FLIGHT' || payload.category === 'TRAVEL_TRAIN'
+        ? TransactionType.TICKET
+        : TransactionType.PPOB);
 
-    const idemKey = payload.idempotencyKey || generateIdempotencyKey('TRX');
+    const srvType =
+      payload.serviceType ||
+      (payload.category === 'DEPOSIT'
+        ? ServiceType.DEPOSIT
+        : payload.category === 'PPOB_PLN'
+        ? ServiceType.PLN
+        : payload.category === 'PPOB_PDAM'
+        ? ServiceType.PDAM
+        : payload.category === 'PPOB_BPJS'
+        ? ServiceType.BPJS
+        : payload.category === 'PPOB_DATA'
+        ? ServiceType.DATA
+        : payload.category === 'TRAVEL_TRAIN'
+        ? ServiceType.TRAIN
+        : payload.category === 'TRAVEL_FLIGHT'
+        ? ServiceType.FLIGHT
+        : payload.category === 'PPOB_EWALLET'
+        ? ServiceType.EWALLET
+        : payload.category === 'PPOB_GAME'
+        ? ServiceType.GAME
+        : payload.category === 'PPOB_VOUCHER'
+        ? ServiceType.VOUCHER
+        : ServiceType.PULSA);
 
-    // Check Idempotency
-    const existing = await transactionRepository.findByIdempotencyKey(idemKey);
-    if (existing) {
-      logger.info('Duplicate idempotency key detected, returning existing transaction', { idemKey, id: existing.id });
-      return existing;
-    }
-
-    const fee = payload.fee || 0;
-    const adminFee = payload.adminFee || 0;
-    const totalAmount = payload.amount + fee + adminFee;
-    const orderId = `ORD-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-    const transactionNo = `TRX-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
-
-    const trx = await transactionRepository.create({
-      transactionNo,
-      orderId,
-      idempotencyKey: idemKey,
+    return transactionEngineService.createTransaction({
       userId: payload.userId,
       merchantId: payload.merchantId,
-      category: payload.category,
+      transactionType: trxType,
+      serviceType: srvType,
       amount: payload.amount,
-      fee,
-      adminFee,
-      totalAmount,
-      status: TransactionStatus.INITIATED,
+      feeAmount: (payload.fee || payload.feeAmount || 0) + (payload.adminFee || 0),
       paymentMethod: payload.paymentMethod,
       productCode: payload.productCode,
       productName: payload.productName,
       customerPhone: payload.customerPhone,
       customerEmail: payload.customerEmail,
       customerAccountNo: payload.customerAccountNo,
+      idempotencyKey: payload.idempotencyKey,
       metadata: payload.metadata,
     });
-
-    logger.info('Transaction Initiated', { transactionNo, orderId, amount: payload.amount });
-    return trx;
   }
 
   async getTransaction(id: string): Promise<Transaction> {
-    const trx = await transactionRepository.findById(id);
-    if (!trx) throw ApiError.notFound('Transaksi tidak ditemukan');
-    return trx;
+    const { transaction } = await transactionEngineService.getTransactionDetails(id);
+    return transaction;
   }
 
-  async getUserTransactions(userId: string, params?: PaginationParams): Promise<{ data: Transaction[]; meta: PaginationMeta }> {
-    return transactionRepository.findByUserId(userId, params);
+  async getUserTransactions(
+    userId: string,
+    params?: PaginationParams
+  ): Promise<{ data: Transaction[]; meta: PaginationMeta }> {
+    return transactionEngineService.queryTransactions({ ...params, userId });
   }
 
-  async updateStatus(id: string, status: TransactionStatus, providerReference?: string): Promise<Transaction> {
-    const existing = await this.getTransaction(id);
-    const updated = await transactionRepository.update(existing.id, {
+  async updateStatus(
+    id: string,
+    status: TransactionStatus,
+    providerReference?: string
+  ): Promise<Transaction> {
+    const { transactionRepository } = await import('../../repositories/transaction.repository');
+    return transactionRepository.update(id, {
       status,
       ...(providerReference ? { providerReference } : {}),
     });
-    logger.info('Transaction Status Updated', { id, oldStatus: existing.status, newStatus: status });
-    return updated;
   }
 }
 
-export const transactionService = new TransactionService();
+export const transactionService = new TransactionServiceWrapper();
+export { transactionEngineService };

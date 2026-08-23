@@ -14,6 +14,8 @@ export type AccountStatus =
   | 'REJECTED'
   | 'BLOCKED';
 
+export type UserAccountStatus = AccountStatus;
+
 /**
  * Contact Verification Status
  */
@@ -91,6 +93,9 @@ export interface UserProfileDetails extends BaseEntity {
   lastPinChangedAt?: string;
   lastSecurityAuditAt?: string;
 }
+
+export type UserProfile = UserProfileDetails;
+export type SecuritySettings = Partial<UserProfileDetails>;
 
 /**
  * Device Management Entity

@@ -120,6 +120,19 @@ export class SecurityEventRepository {
     return newEvent;
   }
 
+  async create(data: any): Promise<SecurityEvent> {
+    return this.recordEvent({
+      type: data.type || data.eventType || 'SECURITY_EVENT',
+      severity: data.severity || 'LOW',
+      status: data.status || 'OPEN',
+      userId: data.userId || data.actorUserId,
+      actorEmail: data.actorEmail,
+      actorRole: data.actorRole,
+      description: data.description || 'Security Event Triggered',
+      metadata: data.metadata,
+    });
+  }
+
   async updateStatus(
     id: string,
     status: SecurityEventStatus,

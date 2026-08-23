@@ -20,6 +20,8 @@ import {
   TrendingUp,
   Award,
   Key,
+  BookOpen,
+  Smartphone,
 } from 'lucide-react';
 import { UserRole } from '../../constants/roles';
 
@@ -41,6 +43,7 @@ export const CUSTOMER_NAVIGATION: NavSection[] = [
     title: 'Utama',
     items: [
       { title: 'Dashboard', href: '/customer', icon: LayoutDashboard },
+      { title: 'Pulsa & Paket Data', href: '/customer/mobile', icon: Smartphone, badge: 'PROMPT 16' },
       { title: 'Dompet & Saldo', href: '/customer/wallet', icon: Wallet },
       { title: 'Produk PPOB', href: '/customer/ppob', icon: Zap, badge: 'Promo' },
       { title: 'Tiket & Travel', href: '/customer/travel', icon: Plane },
@@ -84,13 +87,22 @@ export const RESELLER_NAVIGATION: NavSection[] = [
 
 export const ADMIN_NAVIGATION: NavSection[] = [
   {
+    title: 'PPOB & Payment Engine',
+    items: [
+      { title: 'Pulsa & Data CMS', href: '/admin/mobile', icon: Smartphone, badge: 'PROMPT 16' },
+      { title: 'PPOB Core Engine', href: '/admin/ppob', icon: Zap, badge: 'PROMPT 15' },
+      { title: 'Payment Routing & Failover', href: '/admin/routing', icon: Layers, badge: 'PROMPT 14' },
+      { title: 'Provider Gateway Hub', href: '/admin/providers', icon: Server, badge: '4 Aktif' },
+      { title: 'Metode Pembayaran', href: '/admin/payment-methods', icon: CreditCard },
+      { title: 'Transaction Engine', href: '/admin/transaction-engine', icon: Zap },
+    ],
+  },
+  {
     title: 'Keamanan & Tata Kelola',
     items: [
       { title: 'Pusat Keamanan & RBAC', href: '/admin/security', icon: ShieldCheck, badge: 'RBAC' },
       { title: 'Admin Overview', href: '/admin', icon: LayoutDashboard },
-      { title: 'Audit Ledger Keuangan', href: '/admin/ledger-audit', icon: FileSpreadsheet },
-      { title: 'Provider & Routing H2H', href: '/admin/providers', icon: Server, badge: '4 Aktif' },
-      { title: 'Manajemen Produk', href: '/admin/products', icon: Layers },
+      { title: 'Double-Entry Ledger', href: '/admin/ledger-audit', icon: BookOpen, badge: 'Audit' },
       { title: 'Deteksi Risiko & Fraud', href: '/admin/fraud-risk', icon: ShieldAlert },
     ],
   },

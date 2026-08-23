@@ -134,6 +134,19 @@ export class AuditLogRepository {
     return newLog;
   }
 
+  async create(data: any): Promise<AuditLog> {
+    return this.append({
+      actorUserId: data.userId || data.actorUserId || 'SYSTEM',
+      actorRole: data.actorRole || ('SYSTEM' as any),
+      action: data.action || 'AUDIT_LOG',
+      resource: data.entityType || data.resource || 'SYSTEM',
+      resourceId: data.entityId || data.resourceId || 'sys',
+      status: data.status || 'SUCCESS',
+      requestId: data.requestId || `req_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      metadata: data.newValues || data.metadata,
+    });
+  }
+
   /**
    * Query with filtering, search, and server-side pagination
    */

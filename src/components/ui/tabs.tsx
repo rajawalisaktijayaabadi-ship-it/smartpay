@@ -102,3 +102,7 @@ export function TabContent({
     </div>
   );
 }
+
+export const TabsContent = TabContent;
+export const TabsList = TabList;
+export const TabsTrigger = TabTrigger;

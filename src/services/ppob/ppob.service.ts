@@ -1,6 +1,17 @@
 import { productRepository } from '../../repositories/product.repository';
 import { PPOBProduct, ProductCategory } from '../../types/product';
 import { ApiError } from '../../utils/errors/api-error';
+import { PPOBCategoryService } from './category.service';
+import { PPOBProductService } from './product.service';
+import { ProviderProductMappingService } from './provider-product-mapping.service';
+import { PPOBMarkupService } from './markup.service';
+import { PPOBCommissionService } from './commission.service';
+import { PPOBPricingEngine } from './pricing.engine';
+import { PPOBAvailabilityService } from './availability.service';
+import { PPOBInquiryEngine } from './inquiry.engine';
+import { PPOBPurchaseEngine } from './purchase.engine';
+import { PPOBReceiptService } from './receipt.service';
+import { PPOBTestSuiteService } from './ppob-test-suite.service';
 
 export interface PPOBInquiryResult {
   product: PPOBProduct;
@@ -27,7 +38,7 @@ export class PPOBService {
     const product = await this.getProductByCode(productCode);
     if (!customerAccountNo) throw ApiError.badRequest('Nomor meter / nomor tujuan wajib diisi');
 
-    // Inquiry simulation / Provider adapter gateway
+    // Bridge with new inquiry engine
     const adminFee = 2500;
     const billAmount = product.customerPrice;
     const totalAmount = billAmount + adminFee;
@@ -46,3 +57,19 @@ export class PPOBService {
 }
 
 export const ppobService = new PPOBService();
+
+// Re-export all modern PPOB Core Engine services
+export {
+  PPOBCategoryService,
+  PPOBProductService,
+  ProviderProductMappingService,
+  PPOBMarkupService,
+  PPOBCommissionService,
+  PPOBPricingEngine,
+  PPOBAvailabilityService,
+  PPOBInquiryEngine,
+  PPOBPurchaseEngine,
+  PPOBReceiptService,
+  PPOBTestSuiteService,
+};
+
